@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WABL 2026 Schedule</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF5C00;
+    --yellow: #FFD600;
+    --dark: #0A0A0A;
+    --card: #131313;
+    --text: #F0EDE6;
+    --muted: #666;
+    --lazar: #FF5C00;
+    --lola: #00C2FF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  header {
+    padding: 60px 24px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '🏀';
+    position: absolute;
+    font-size: 280px;
+    opacity: 0.04;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: spin 20s linear infinite;
+  }
+
+  @keyframes spin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  .season-tag {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--dark);
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 3px;
+    font-size: 13px;
+    padding: 4px 14px;
+    margin-bottom: 16px;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 14vw, 96px);
+    line-height: 0.9;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, #ffffff 0%, #888 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  h1 span { color: var(--orange); -webkit-text-fill-color: var(--orange); }
+
+  .subtitle {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    max-width: 680px;
+    margin: 32px auto 0;
+    padding: 0 24px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 14px 20px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 2px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .tab.lazar {
+    background: var(--lazar);
+    color: white;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 100%, 0 100%);
+  }
+
+  .tab.lola {
+    background: #1a1a1a;
+    color: var(--muted);
+    clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .tab.lola.active {
+    background: var(--lola);
+    color: var(--dark);
+  }
+
+  .tab.lazar.inactive {
+    background: #1a1a1a;
+    color: var(--muted);
+  }
+
+  .tab.lola.inactive { background: #1a1a1a; color: var(--muted); }
+
+  /* Schedule */
+  .schedule {
+    max-width: 680px;
+    margin: 32px auto;
+    padding: 0 24px 80px;
+    display: none;
+  }
+
+  .schedule.active { display: block; }
+
+  .game-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    background: var(--card);
+    border-left: 3px solid transparent;
+    border-radius: 2px;
+    animation: slideIn 0.4s ease both;
+    transition: transform 0.15s, background 0.15s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .game-card:hover {
+    background: #1c1c1c;
+    transform: translateX(4px);
+  }
+
+  .game-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 60%, rgba(255,255,255,0.02));
+    pointer-events: none;
+  }
+
+  #lazar-schedule .game-card { border-left-color: var(--lazar); }
+  #lola-schedule .game-card { border-left-color: var(--lola); }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-16px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .game-card:nth-child(1) { animation-delay: 0.03s; }
+  .game-card:nth-child(2) { animation-delay: 0.06s; }
+  .game-card:nth-child(3) { animation-delay: 0.09s; }
+  .game-card:nth-child(4) { animation-delay: 0.12s; }
+  .game-card:nth-child(5) { animation-delay: 0.15s; }
+  .game-card:nth-child(6) { animation-delay: 0.18s; }
+  .game-card:nth-child(7) { animation-delay: 0.21s; }
+  .game-card:nth-child(8) { animation-delay: 0.24s; }
+  .game-card:nth-child(9) { animation-delay: 0.27s; }
+  .game-card:nth-child(10) { animation-delay: 0.30s; }
+  .game-card:nth-child(11) { animation-delay: 0.33s; }
+  .game-card:nth-child(12) { animation-delay: 0.36s; }
+  .game-card:nth-child(13) { animation-delay: 0.39s; }
+  .game-card:nth-child(14) { animation-delay: 0.42s; }
+  .game-card:nth-child(15) { animation-delay: 0.45s; }
+  .game-card:nth-child(16) { animation-delay: 0.48s; }
+
+  .date-block {
+    min-width: 52px;
+    text-align: center;
+  }
+
+  .date-day {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    line-height: 1;
+    color: white;
+  }
+
+  .date-month {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 36px;
+    background: #2a2a2a;
+    flex-shrink: 0;
+  }
+
+  .game-info { flex: 1; min-width: 0; }
+
+  .venue {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+
+  .venue:hover { color: var(--yellow); }
+
+  .venue .map-icon {
+    font-size: 12px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+
+  .venue:hover .map-icon { opacity: 1; }
+
+  .game-card:hover .venue { color: var(--yellow); }
+
+  .time-badge {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  #lazar-schedule .time-badge {
+    background: rgba(255,92,0,0.15);
+    color: var(--lazar);
+  }
+
+  #lola-schedule .time-badge {
+    background: rgba(0,194,255,0.12);
+    color: var(--lola);
+  }
+
+  .game-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: #222;
+    min-width: 36px;
+    text-align: right;
+  }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #333;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="season-tag">WABL Season 2026</div>
+  <h1>GAME<br><span>DAY</span></h1>
+  <p class="subtitle">Western Australian Basketball League</p>
+</header>
+
+<div class="tabs">
+  <button class="tab lazar" id="tab-lazar" onclick="showTab('lazar')">Lazar</button>
+  <button class="tab lola" id="tab-lola" onclick="showTab('lola')">Lola</button>
+</div>
+
+<!-- LAZAR SCHEDULE -->
+<div class="schedule active" id="lazar-schedule">
+  <div class="game-card"><div class="date-block"><div class="date-day">26</div><div class="date-month">Apr</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">01</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">03</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Eaton+Recreation+Centre+WA" target="_blank">Eaton Recreation Centre <span class="map-icon">📍</span></a><div class="time-badge">12:30 PM</div></div><div class="game-num">02</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">10</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">03</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">17</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">04</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">24</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Leisurelife+Centre+Karrinyup+WA" target="_blank">Leisurelife Centre <span class="map-icon">📍</span></a><div class="time-badge">2:45 PM</div></div><div class="game-num">05</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">31</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Leisurelife+Centre+Karrinyup+WA" target="_blank">Leisurelife Centre <span class="map-icon">📍</span></a><div class="time-badge">1:00 PM</div></div><div class="game-num">06</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">07</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">07</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">14</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Swan+Active+Beechboro+WA" target="_blank">Swan Active Beechboro <span class="map-icon">📍</span></a><div class="time-badge">9:45 AM</div></div><div class="game-num">08</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">21</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">09</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">28</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Mundaring+Arena+WA" target="_blank">Mundaring Arena <span class="map-icon">📍</span></a><div class="time-badge">4:00 PM</div></div><div class="game-num">10</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">05</div><div class="date-month">Jul</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Ray+Owen+Sports+Centre+Mirrabooka+WA" target="_blank">Ray Owen Sports Centre <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">11</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">26</div><div class="date-month">Jul</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">12</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">02</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">9:45 AM</div></div><div class="game-num">13</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">09</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Joondalup+basketball+arena+WA" target="_blank">Joondalup <span class="map-icon">📍</span></a><div class="time-badge">2:15 PM</div></div><div class="game-num">14</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">16</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">15</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">23</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Eaton+Recreation+Centre+WA" target="_blank">Eaton Recreation Centre <span class="map-icon">📍</span></a><div class="time-badge">12:30 PM</div></div><div class="game-num">16</div></div>
+</div>
+
+<!-- LOLA SCHEDULE -->
+<div class="schedule" id="lola-schedule">
+  <div class="game-card"><div class="date-block"><div class="date-day">26</div><div class="date-month">Apr</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">8:00 AM</div></div><div class="game-num">01</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">03</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Wally+Hagan+basketball+Perth" target="_blank">Wally Hagan <span class="map-icon">📍</span></a><div class="time-badge">11:30 AM</div></div><div class="game-num">02</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">10</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">8:00 AM</div></div><div class="game-num">03</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">17</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Warwick+basketball+stadium+Perth" target="_blank">Warwick <span class="map-icon">📍</span></a><div class="time-badge">8:00 AM</div></div><div class="game-num">04</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">24</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">9:45 AM</div></div><div class="game-num">05</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">31</div><div class="date-month">May</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">9:45 AM</div></div><div class="game-num">06</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">07</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Willetton+basketball+stadium+Perth" target="_blank">Willeton <span class="map-icon">📍</span></a><div class="time-badge">8:00 AM</div></div><div class="game-num">07</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">14</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Joondalup+basketball+arena+WA" target="_blank">Joondalup <span class="map-icon">📍</span></a><div class="time-badge">12:30 PM</div></div><div class="game-num">08</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">21</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">3:00 PM</div></div><div class="game-num">09</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">28</div><div class="date-month">Jun</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Eaton+Recreation+Centre+WA" target="_blank">Eaton Recreation Centre <span class="map-icon">📍</span></a><div class="time-badge">10:15 AM</div></div><div class="game-num">10</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">05</div><div class="date-month">Jul</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">1:15 PM</div></div><div class="game-num">11</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">26</div><div class="date-month">Jul</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Leisurelife+Centre+Karrinyup+WA" target="_blank">Leisurelife Centre <span class="map-icon">📍</span></a><div class="time-badge">9:30 AM</div></div><div class="game-num">12</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">02</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Mandurah+basketball+WA" target="_blank">Mandurah <span class="map-icon">📍</span></a><div class="time-badge">10:45 AM</div></div><div class="game-num">13</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">09</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">8:00 AM</div></div><div class="game-num">14</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">16</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Morley+Basketball+Perth" target="_blank">Morley <span class="map-icon">📍</span></a><div class="time-badge">8:00 AM</div></div><div class="game-num">15</div></div>
+  <div class="game-card"><div class="date-block"><div class="date-day">23</div><div class="date-month">Aug</div></div><div class="divider"></div><div class="game-info"><a class="venue" href="https://www.google.com/maps/search/Wally+Hagan+basketball+Perth" target="_blank">Wally Hagan <span class="map-icon">📍</span></a><div class="time-badge">9:45 AM</div></div><div class="game-num">16</div></div>
+</div>
+
+<footer>WABL 2026 · Season Schedule</footer>
+
+<script>
+  function showTab(who) {
+    document.getElementById('lazar-schedule').classList.remove('active');
+    document.getElementById('lola-schedule').classList.remove('active');
+    document.getElementById('tab-lazar').className = 'tab lazar' + (who === 'lazar' ? '' : ' inactive');
+    document.getElementById('tab-lola').className = 'tab lola' + (who === 'lola' ? ' active' : ' inactive');
+    document.getElementById(who + '-schedule').classList.add('active');
+
+    // Re-trigger animations
+    const cards = document.querySelectorAll('#' + who + '-schedule .game-card');
+    cards.forEach((c, i) => {
+      c.style.animation = 'none';
+      c.offsetHeight;
+      c.style.animation = '';
+    });
+  }
+</script>
+</body>
+</html>
